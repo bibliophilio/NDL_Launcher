@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>NDLランチャー（共有用）</title>
+<style>
+:root{color-scheme:light dark;--bg:#edf0f5;--surface:#fff;--surface-alt:#f4f6fa;--text:#1c2333;--dim:#5b6577;--border:#d7dde8;--accent:#1d2f52;--on-accent:#fff;--free:#14663f;--free-bg:#e2f2e7;--ooc:#9a4a08;--ooc-bg:#fbeed9;--shu:#c73e2e;--shadow:0 1px 3px rgb(20 30 60/.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#0f131c;--surface:#1a2130;--surface-alt:#222c40;--text:#e9edf5;--dim:#9aa6bb;--border:#2e3a50;--accent:#9db9ec;--on-accent:#10182a;--free:#7fd6a4;--free-bg:#173626;--ooc:#f2b26b;--ooc-bg:#3d2a12;--shu:#ff8a76;--shadow:none}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:2rem}input,select{font:inherit;color:inherit}a{color:inherit;text-decoration:none}
+.mincho{font-family:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","Noto Serif JP",serif}
+main{max-width:72rem;margin:0 auto;padding:1rem 1rem 7rem}
+@media(min-width:640px){main{padding-left:1.5rem;padding-right:1.5rem}}
+.searchbar{display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:.5rem;box-shadow:0 2px 10px rgb(20 30 60/.08)}
+.searchbar svg{flex:none;margin-left:.5rem;color:var(--dim)}
+.searchbar input{flex:1;min-width:0;border:0;background:transparent;font-size:17px;outline:none;min-height:2.75rem}
+.searchbar input::placeholder{color:var(--dim)}
+.go{background:var(--accent);color:var(--on-accent);font-weight:700;border-radius:.75rem;padding:0 1rem;min-height:2.75rem;flex:none}
+.clearx{width:2.25rem;height:2.25rem;min-height:2.25rem;border-radius:50%;background:var(--surface-alt);color:var(--dim);flex:none;display:flex;align-items:center;justify-content:center}
+.controls{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem;align-items:center}
+.seg{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:.25rem}
+.seg button{min-height:2.25rem;border-radius:999px;padding:0 .75rem;font-size:14px;color:var(--dim)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}
+.seg button[aria-pressed="true"].free{background:var(--free);color:#fff}
+.seg button[aria-pressed="true"].ooc{background:#b45309;color:#fff}
+.seg.field button[aria-pressed="true"]{background:var(--surface-alt);color:var(--text)}
+.pillbtn{display:inline-flex;align-items:center;gap:.4rem;min-height:2.5rem;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:0 .9rem;font-size:14px;font-weight:600}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:1.25rem;height:1.25rem;border-radius:999px;background:var(--shu);color:#fff;font-size:12px;font-weight:700;padding:0 .3rem}
+.layout{margin-top:1.25rem}
+aside.filters{display:none;background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1rem;margin-bottom:1.5rem}
+aside.filters.open{display:block}
+@media(min-width:1024px){.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:2rem}.stickyhead{position:sticky;top:0;z-index:20;background:var(--bg);margin:0 -.5rem;padding:.5rem .5rem .75rem}aside.filters{display:block;position:sticky;top:9rem;align-self:start;margin:0}#filterToggle{display:none}}
+.fsec{margin-bottom:1.5rem}.fsec:last-child{margin-bottom:0}
+.fsec h3,.h-lg{font-size:16px;margin:0 0 .65rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{display:inline-flex;align-items:center;gap:.4rem;min-height:2.25rem;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:.35rem .75rem;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.chip .n{font-size:12px;opacity:.7}
+.widebtn{width:100%;border:1px solid var(--border);border-radius:.75rem;padding:.65rem;font-size:14px;font-weight:600;color:var(--dim);margin-top:1.25rem;background:var(--surface)}
+/* era slider */
+.hist{position:relative;height:2.5rem;margin:.9rem .25rem .25rem}
+.hist i{position:absolute;bottom:0;border-radius:2px 2px 0 0;background:var(--accent);opacity:.7}
+.hist i.out{background:var(--dim);opacity:.25}
+.sliderwrap{position:relative;height:1.75rem;margin:0 .25rem}
+.track,.fill{position:absolute;top:50%;height:6px;transform:translateY(-50%);border-radius:999px}
+.track{left:0;right:0;background:var(--border)}.fill{background:var(--accent)}
+input.era{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;background:transparent;pointer-events:none;margin:0}
+input.era::-webkit-slider-runnable-track{background:transparent}
+input.era::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;pointer-events:auto;width:26px;height:26px;border-radius:50%;background:var(--surface);border:2.5px solid var(--accent);box-shadow:0 1px 5px rgb(0 0 0/.28);cursor:grab}
+input.era::-moz-range-track{background:transparent}
+input.era::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--surface);border:2.5px solid var(--accent);box-shadow:0 1px 5px rgb(0 0 0/.28);cursor:grab}
+.ticks{position:relative;height:2.25rem;margin:0 .25rem;font-size:11px;color:var(--dim)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.yearrow{display:flex;align-items:center;gap:.5rem;font-size:14px;flex-wrap:wrap}
+.yearrow input{width:5rem;border:1px solid var(--border);background:var(--surface);border-radius:.5rem;padding:.4rem .5rem;text-align:center;min-height:2.25rem}
+.yearrow .eralab{font-size:12px;color:var(--dim)}
+/* results */
+.statusrow{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem}
+.status{font-size:14px;color:var(--dim);margin:0}
+.spacer{flex:1}
+.sortlab{display:flex;align-items:center;gap:.4rem;font-size:14px;color:var(--dim)}
+.sortlab select{border:1px solid var(--border);background:var(--surface);border-radius:.5rem;padding:.4rem .5rem;font-size:14px;min-height:2.25rem}
+.activechips{margin-top:.65rem}
+.cards{margin-top:1rem;display:flex;flex-direction:column;gap:.75rem;transition:opacity .2s}
+.cards.dim{opacity:.5}
+.card{position:relative;display:flex;gap:.75rem;background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:.75rem;box-shadow:var(--shadow)}
+.card>a{display:flex;gap:.75rem;flex:1;min-width:0;text-align:left}
+.cover{width:4rem;aspect-ratio:3/4;flex:none;border-radius:.4rem;border:1px solid var(--border);background:var(--surface-alt);object-fit:cover;box-shadow:var(--shadow)}
+.spine{width:4rem;aspect-ratio:3/4;flex:none;border-radius:.4rem;border:1px solid var(--border);background:var(--accent);color:var(--on-accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;padding:.25rem;text-align:center;box-shadow:var(--shadow)}
+.spine b{font-size:12px;line-height:1.3;font-weight:600}.spine span{font-size:10px;opacity:.8}
+.cbody{min-width:0;flex:1;padding-right:2.25rem;display:block}
+.tags{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-size:12px;color:var(--dim)}
+.perm{display:inline-flex;border-radius:999px;padding:.15rem .5rem;font-size:12px;font-weight:700}
+.perm.free{background:var(--free-bg);color:var(--free)}.perm.ooc{background:var(--ooc-bg);color:var(--ooc)}.perm.other{background:var(--surface-alt);color:var(--dim)}
+.need{color:var(--ooc);font-weight:700}
+.ctitle{display:block;margin-top:.4rem;font-size:17px;font-weight:700;line-height:1.45}
+.ctitle .vol{margin-left:.4rem;font-size:14px;font-weight:400;color:var(--dim)}
+.meta{display:block;margin-top:.25rem;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subj{display:block;margin-top:.25rem;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot{display:block;margin-top:.25rem;font-size:12px;color:var(--dim)}
+.read{display:inline-flex;align-items:center;gap:.25rem;margin-top:.5rem;font-size:14px;font-weight:700;color:var(--accent)}
+.savebtn{position:absolute;right:.5rem;top:.5rem;width:2.5rem;height:2.5rem;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--dim)}
+.savebtn.on{color:var(--shu)}
+.delbtn{position:absolute;right:.5rem;bottom:.5rem;min-height:2.25rem;display:flex;align-items:center;gap:.25rem;border-radius:999px;padding:0 .6rem;font-size:12px;font-weight:700;color:var(--dim)}
+.panel{margin-top:1rem;background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1.25rem}
+.panel.center{text-align:center;padding:1.5rem}
+.panel p{line-height:1.7}.panel .dim{color:var(--dim);font-size:14px}
+.btnrow{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}.center .btnrow{justify-content:center}
+.primary{display:inline-flex;align-items:center;min-height:2.75rem;background:var(--accent);color:var(--on-accent);font-weight:700;border-radius:.75rem;padding:0 1rem}
+.secondary{display:inline-flex;align-items:center;min-height:2.75rem;border:1px solid var(--border);border-radius:.75rem;padding:0 1rem;font-weight:700;background:var(--surface)}
+.more{margin-top:1.25rem;width:100%;min-height:3rem;border:1px solid var(--border);background:var(--surface);border-radius:1rem;font-weight:700}
+.more:disabled{opacity:.6}
+.source{margin-top:1rem;text-align:center;font-size:12px;color:var(--dim)}
+.skel{display:flex;gap:.75rem;background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:.75rem;animation:pulse 1.4s ease-in-out infinite}
+.skel .b{background:var(--surface-alt);border-radius:.4rem}
+@keyframes pulse{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}.cards{transition:none}}
+/* home */
+.intro{font-size:15px;line-height:1.8;color:var(--dim);margin:0}
+.intro .f{color:var(--free);font-weight:700}.intro .o{color:var(--ooc);font-weight:700}
+.hsec{margin-top:2rem}.hsec h3{font-size:18px;margin:0}
+.catgrid{margin-top:.75rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem}
+@media(min-width:640px){.catgrid{grid-template-columns:repeat(4,1fr)}}
+.cat{min-height:4.75rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:.75rem .5rem;box-shadow:var(--shadow)}
+.cat b{font-size:22px;line-height:1;color:var(--accent)}.cat span{font-size:13px;font-weight:600}
+.sechead{display:flex;align-items:center;gap:.5rem}
+.linkbtn{min-height:2.25rem;padding:0 .5rem;font-size:14px;font-weight:700;color:var(--accent)}
+/* saved/historyList */
+.pagehead{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.pagehead h2{font-size:24px;margin:0}
+.count{font-size:14px;color:var(--dim)}
+.note{font-size:13px;color:var(--dim);line-height:1.7;margin:.6rem 0 0}
+.danger{background:var(--shu);color:#fff;font-weight:700;border-radius:999px;padding:0 .9rem;min-height:2.5rem}
+.slist{margin-top:.75rem;list-style:none;padding:0;background:var(--surface);border:1px solid var(--border);border-radius:1rem;overflow:hidden}
+.slist li{display:flex;align-items:center;gap:.25rem;padding-right:.5rem;border-top:1px solid var(--border)}
+.slist li:first-child{border-top:0}
+.slist .goitem{flex:1;min-width:0;min-height:3rem;display:flex;align-items:center;gap:.65rem;padding:0 1rem;text-align:left;font-size:15px}
+.slist .goitem span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slist .x{width:2.25rem;height:2.25rem;flex:none;border-radius:50%;color:var(--dim);display:flex;align-items:center;justify-content:center}
+/* tab bar */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;border-top:1px solid var(--border);background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(8px);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+nav.tabs .inner{max-width:36rem;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav.tabs button{min-height:3.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;padding:.5rem 0;font-size:12px;font-weight:700;color:var(--dim)}
+nav.tabs button[aria-pressed="true"]{color:var(--accent)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div id="view-search">
+  <div class="stickyhead">
+    <form class="searchbar" id="searchForm">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="kw" type="search" enterkeyhint="search" aria-label="NDLデジタルコレクションを検索" placeholder="書名・著者・キーワード" autocomplete="off">
+      <button type="button" class="clearx hidden" id="clearKw" aria-label="検索語を消す"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button type="submit" class="go">探す</button>
+    </form>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="公開範囲" id="scopeSeg"></div>
+      <div class="seg field" role="group" aria-label="検索対象" id="fieldSeg"></div>
+      <button type="button" class="pillbtn" id="filterToggle" aria-expanded="false">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        絞り込み <span class="badge hidden" id="filterBadge"></span>
+      </button>
+    </div>
+  </div>
+  <div class="layout">
+    <aside class="filters" id="filterPanel" aria-label="絞り込み"></aside>
+    <section aria-label="検索結果" id="results" style="min-width:0"></section>
+  </div>
+</div>
+<div id="view-saved" class="hidden"></div>
+<div id="view-history" class="hidden"></div>
+</main>
+<nav class="tabs" aria-label="主な画面"><div class="inner" id="tabBar"></div></nav>
+<script>
+"use strict";
+var COLLECTION_LABELS={A00001:"図書",A00002:"雑誌",A00003:"古典籍",A00004:"錦絵",A00005:"絵図",A00014:"博士論文",A00015:"官報",A00016:"日本占領関係資料",A00017:"憲政資料",A00019:"プランゲ文庫",A00022:"新聞",A00024:"歴史的音源",A00078:"児童書",A00107:"雑誌",A00120:"検閲新聞ゲラ",A00121:"録音・映像",A00122:"他機関デジタル化資料",A00124:"手稿譜",A00130:"録音資料",A00131:"映像資料",A00148:"内務省検閲発禁図書",A00150:"特殊コレクション",A00152:"地図",A00173:"日系移民関係資料",A00188:"帝国議会資料",A00217:"古典籍",B00000:"電子書籍・電子雑誌"};
+var MAIN_COLLECTIONS=["A00001","A00002","A00003","A00022","A00015","A00014","A00017","A00078","A00004","A00152","A00024","A00121"];
+var NDC_LABELS={"0":"総記","1":"哲学・宗教","2":"歴史・地理","3":"社会科学","4":"自然科学","5":"技術・工学","6":"産業","7":"芸術・スポーツ","8":"言語","9":"文学"};
+var ERA_MIN=1600,ERA_MAX=2026,PAGE_SIZE=20;
+var ERA_PRESETS=[{label:"すべての年代",from:null,to:null},{label:"江戸以前",from:null,to:1867},{label:"明治",from:1868,to:1911},{label:"大正",from:1912,to:1925},{label:"昭和・戦前",from:1926,to:1945},{label:"昭和・戦後",from:1946,to:1988},{label:"平成以降",from:1989,to:null}];
+var ERA_TICKS=[{year:1868,label:"明治"},{year:1912,label:"大正"},{year:1926,label:"昭和"},{year:1989,label:"平成"},{year:2019,label:"令和"}];
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(n){return Number(n||0).toLocaleString("ja-JP")}
+function eraLabel(y){if(y==null)return null;var eras=[[2019,"令和"],[1989,"平成"],[1926,"昭和"],[1912,"大正"],[1868,"明治"]];for(var i=0;i<eras.length;i++){if(y>=eras[i][0]){var n=y-eras[i][0]+1;return y+"年（"+eras[i][1]+(n===1?"元":n)+"年）"}}if(y>=1603)return y+"年（江戸時代）";return y+"年"}
+function collLabel(id){return id?(COLLECTION_LABELS[id]||id):null}
+var DEFAULTS={keyword:"",field:"keyword",scope:"both",collections:[],ndc:[],subjects:[],yearFrom:null,yearTo:null,sort:"SCORE"};
+var filters=Object.assign({},DEFAULTS,{collections:[],ndc:[],subjects:[]});
+var tab="search",composing=false,debounceTimer=null,eraTimer=null;
+var state={items:[],total:0,facets:null,page:-1,pending:false,placeholder:false,error:null,loadingMore:false,moreError:false,queryKey:""};
+var cache=new Map(),inflight=new Map(),generation=0,activeController=null,prefetchTimer=null;
+var saved=[],historyList=[],searches=[],savedScope="both",savedSortYear=false,confirmClear=false;
+var itemByPid=new Map();
+function isBrowsing(f){return f.keyword.trim()!==""||f.collections.length>0||f.ndc.length>0||f.subjects.length>0||f.yearFrom!=null||f.yearTo!=null}
+function filtersLabel(f){var p=[];if(f.keyword.trim())p.push("「"+f.keyword.trim()+"」");if(f.scope==="internet")p.push("ログインなし");if(f.scope==="ooc")p.push("個人送信");f.collections.forEach(function(c){p.push(collLabel(c))});f.ndc.forEach(function(d){p.push(NDC_LABELS[d]||d)});f.subjects.forEach(function(s){p.push(s)});if(f.yearFrom!=null||f.yearTo!=null)p.push((f.yearFrom==null?"…":f.yearFrom)+"〜"+(f.yearTo==null?"…":f.yearTo)+"年");return p.length?p.join(" ・ "):"すべての資料"}
+function activeCount(){return filters.collections.length+filters.ndc.length+filters.subjects.length+((filters.yearFrom!=null||filters.yearTo!=null)?1:0)}
+function toggle(list,v){return list.includes(v)?list.filter(function(x){return x!==v}):list.concat([v])}
+
+/* ---- NDL API (called directly from the browser; CORS is open) ---- */
+function first(meta,code){var v=meta[code];if(!v)return null;for(var i=0;i<v.length;i++){var t=(v[i]||"").trim();if(t)return t}return null}
+function joined(meta,code){var v=(meta[code]||[]).map(function(x){return x.trim()}).filter(Boolean);return v.length?v.join(" / "):null}
+function normalize(content){
+  if(!content)return null;
+  var pid=content.itemId||(content.pid?String(content.pid).replace(/^info:ndljp\/pid\//,""):null);
+  if(!pid)return null;
+  var meta=content.meta||{};
+  var yearLabel=first(meta,"0059Dk")||(content.sindex&&content.sindex.sortTemporal)||null;
+  var m=yearLabel&&String(yearLabel).match(/(\d{4})/);
+  var perm=content.permission&&content.permission.type;
+  var thumb=content.thumbnail||("contents/"+pid+"/thumb.jpg");
+  if(!/^contents\/[A-Za-z0-9_-]+\/thumb\.jpg$/.test(thumb))thumb=null;
+  return{pid:String(pid),title:first(meta,"0001Dtct")||first(meta,"0002Dtct")||"(無題)",
+    volumeTitle:first(meta,"0006Dtct"),volume:first(meta,"0007Dtct"),
+    creator:joined(meta,"0010Dtct")||joined(meta,"0011Dtct"),publisher:first(meta,"0020Dtct"),
+    year:m?Number(m[1]):null,yearLabel:yearLabel,ndc:first(meta,"0026Dkck"),
+    subjects:(meta["0031Dtct"]||[]).map(function(v){return v.trim()}).filter(Boolean).slice(0,8),
+    permission:(perm==="internet"||perm==="ooc")?perm:"other",
+    collectionId:(content.collections&&content.collections[0])||null,thumbPath:thumb};
+}
+function parseFacets(agg){
+  var asMap=(agg&&agg.asMap)||{};
+  function buckets(name){return((asMap[name]&&asMap[name].buckets)||[]).map(function(b){return{key:String(b.keyAsString!=null?b.keyAsString:(b.key==null?"":b.key)),count:typeof b.docCount==="number"?b.docCount:0}}).filter(function(b){return b.key!==""})}
+  var ndc=new Map();
+  buckets("ndcDivisions").forEach(function(b){if(/^[0-9]$/.test(b.key))ndc.set(b.key,b.count)});
+  return{access:buckets("accessRestrictions"),collections:buckets("digitizedContents"),
+    ndc:Array.from(ndc.entries()).map(function(e){return{key:e[0],count:e[1]}}).sort(function(a,b){return a.key.localeCompare(b.key)}),
+    subjects:buckets("subjectLabel").filter(function(b){return b.count>0}).slice(0,14),
+    eras:buckets("publishEra").filter(function(b){return/^\d{4}-\d{4}$/.test(b.key)})};
+}
+function queryArgs(f,page){return{keyword:f.keyword.trim(),field:f.field,scopes:f.scope==="both"?["internet","ooc"]:[f.scope],collections:f.collections,ndc:f.ndc,subjects:f.subjects,yearFrom:f.yearFrom,yearTo:f.yearTo,sort:f.sort,page:page}}
+function fetchPage(args,signal){
+  var key=JSON.stringify(args);
+  if(cache.has(key))return Promise.resolve(cache.get(key));
+  if(inflight.has(key))return inflight.get(key).promise;
+  var body={pageNum:String(args.page),pageSize:String(PAGE_SIZE),sortKey:args.sort,order:args.sort==="SCORE"?"DESC":"ASC",excludeVolumeNum:true,permission_facet:args.scopes};
+  if(args.keyword)body[args.field]=args.keyword;
+  if(args.collections.length)body.collection_facet=args.collections;
+  if(args.ndc.length)body.ndc_facet=args.ndc;
+  if(args.subjects.length)body.subject_facet=args.subjects;
+  if(args.yearFrom!=null)body.fromYear_facet=String(args.yearFrom);
+  if(args.yearTo!=null)body.toYear_facet=String(args.yearTo);
+  var controller=new AbortController();
+  var timeout=setTimeout(function(){controller.abort()},30000);
+  if(signal){if(signal.aborted)controller.abort();else signal.addEventListener("abort",function(){controller.abort()},{once:true})}
+  var promise=fetch("https://dl.ndl.go.jp/api/item/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:controller.signal})
+    .then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.json()})
+    .then(function(data){
+      if(typeof data.totalHits!=="number"||!Array.isArray(data.searchHits))throw new Error("unexpected shape");
+      var payload={total:data.totalHits,page:args.page,items:data.searchHits.map(function(h){return normalize(h.content)}).filter(Boolean),facets:parseFacets(data.aggregations)};
+      cache.set(key,payload);return payload;
+    })
+    .finally(function(){clearTimeout(timeout);inflight.delete(key)});
+  inflight.set(key,{controller:controller,promise:promise});
+  return promise;
+}
+function abortStale(keepKey){
+  inflight.forEach(function(v,k){if(k!==keepKey)v.controller.abort()});
+  if(prefetchTimer){clearTimeout(prefetchTimer);prefetchTimer=null}
+}
+
+/* ---- rendering ---- */
+var $=function(id){return document.getElementById(id)};
+function bookmarkSvg(filled,size){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="'+(filled?"currentColor":"none")+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>'}
+function clockSvg(size){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'}
+function isSaved(pid){return saved.some(function(s){return s.item.pid===pid})}
+function cardHtml(item,footer){
+  itemByPid.set(item.pid,item);
+  var perm=item.permission==="internet"?'<span class="perm free">ログインなしで読める</span>'
+    :item.permission==="ooc"?'<span class="perm ooc">個人送信で読める</span><span class="need">要・本登録ログイン</span>'
+    :'<span class="perm other">公開範囲を確認</span>';
+  var tags=[collLabel(item.collectionId),item.ndc?("NDC "+item.ndc+(NDC_LABELS[item.ndc.charAt(0)]?"（"+NDC_LABELS[item.ndc.charAt(0)]+"）":"")):null].filter(Boolean)
+    .map(function(t){return "<span>"+esc(t)+"</span>"}).join("");
+  var meta=[item.creator,eraLabel(item.year)||item.yearLabel,item.publisher].filter(Boolean).join(" ・ ");
+  var vol=[item.volumeTitle,item.volume].filter(Boolean).join(" ");
+  var cover=item.thumbPath
+    ?'<img class="cover" loading="lazy" alt="『'+esc(item.title)+'』の書影" src="https://dl.ndl.go.jp/'+esc(item.thumbPath)+'" onerror="this.outerHTML=spineHtml(this.dataset.t,this.dataset.y)" data-t="'+esc(item.title.slice(0,10))+'" data-y="'+esc(item.year||"")+'">'
+    :spineHtml(item.title.slice(0,10),item.year||"");
+  var on=isSaved(item.pid);
+  return '<article class="card"><a href="https://dl.ndl.go.jp/pid/'+encodeURIComponent(item.pid)+'" target="_blank" rel="noreferrer" data-open="'+esc(item.pid)+'" aria-label="『'+esc(item.title)+'』をNDLで読む（新しいタブで開きます）">'
+    +cover+'<span class="cbody"><span class="tags">'+perm+tags+'</span>'
+    +'<span class="ctitle mincho">'+esc(item.title)+(vol?'<span class="vol">'+esc(vol)+"</span>":"")+"</span>"
+    +(meta?'<span class="meta">'+esc(meta)+"</span>":"")
+    +(item.subjects.length?'<span class="subj">'+esc(item.subjects.slice(0,4).join(" ／ "))+"</span>":"")
+    +(footer?'<span class="foot">'+esc(footer)+"</span>":"")
+    +'<span class="read">NDLで読む <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span>'
+    +'</span></a><button type="button" class="savebtn'+(on?" on":"")+'" data-save="'+esc(item.pid)+'" aria-pressed="'+on+'" aria-label="'+(on?"『"+esc(item.title)+"』の保存を外す":"『"+esc(item.title)+"』を保存する")+'">'+bookmarkSvg(on,21)+"</button></article>";
+}
+function spineHtml(t,y){return '<span class="spine" aria-hidden="true"><b class="mincho">'+esc(t)+"</b>"+(y?"<span>"+esc(y)+"</span>":"")+"</span>"}
+function chipHtml(label,count,active,attrs){return '<button type="button" class="chip" aria-pressed="'+!!active+'" '+attrs+">"+esc(label)+(count!=null&&count>0?' <span class="n">'+fmt(count)+"</span>":"")+"</button>"}
+
+function renderSegs(){
+  var access={};(state.facets&&state.facets.access||[]).forEach(function(f){access[f.key]=f.count});
+  var browsing=isBrowsing(filters);
+  $("scopeSeg").innerHTML=[["both","すべて",""],["internet","ログインなし","free"],["ooc","個人送信","ooc"]].map(function(o){
+    var label=o[1]+(o[0]!=="both"&&browsing&&access[o[0]]!=null?" "+fmt(access[o[0]]):"");
+    return '<button type="button" class="'+o[2]+'" aria-pressed="'+(filters.scope===o[0])+'" data-scope="'+o[0]+'">'+esc(label)+"</button>";
+  }).join("");
+  $("fieldSeg").innerHTML=[["keyword","キーワード"],["title","タイトル"],["creator","著者"]].map(function(o){
+    return '<button type="button" aria-pressed="'+(filters.field===o[0])+'" data-field="'+o[0]+'">'+o[1]+"</button>";
+  }).join("");
+  var n=activeCount(),badge=$("filterBadge");
+  badge.textContent=n;badge.classList.toggle("hidden",n===0);
+}
+function eraHtml(){
+  var from=filters.yearFrom==null?ERA_MIN:filters.yearFrom,to=filters.yearTo==null?ERA_MAX:filters.yearTo;
+  var pct=function(y){return ((y-ERA_MIN)/(ERA_MAX-ERA_MIN)*100)};
+  var eras=(state.facets&&state.facets.eras)||[];
+  var max=Math.max.apply(null,[1].concat(eras.map(function(e){return e.count})));
+  var hist=eras.map(function(e){
+    var start=Number(e.key.slice(0,4));if(isNaN(start)||start<ERA_MIN)return"";
+    var inR=start+9>=from&&start<=to;
+    return '<i class="'+(inR?"":"out")+'" style="left:'+pct(start)+"%;width:"+Math.max(.8,pct(start+10)-pct(start)-.3)+"%;height:"+Math.max(8,e.count/max*100)+'%"></i>';
+  }).join("");
+  var presets=ERA_PRESETS.map(function(p,i){return chipHtml(p.label,null,filters.yearFrom===p.from&&filters.yearTo===p.to,'data-era-preset="'+i+'"')}).join("");
+  var ticks=ERA_TICKS.map(function(t,i){return '<span style="left:'+pct(t.year)+"%;top:"+(i%2?16:0)+'px">'+t.label+"</span>"}).join("");
+  var lab=(filters.yearFrom!=null||filters.yearTo!=null)?'<span class="eralab">'+esc(eraLabel(filters.yearFrom)||"以前")+" 〜 "+esc(eraLabel(filters.yearTo)||"現在")+"</span>":"";
+  return '<div class="chips">'+presets+'</div>'
+    +(eras.length?'<div class="hist" aria-hidden="true">'+hist+"</div>":'<div style="height:.9rem"></div>')
+    +'<div class="sliderwrap"><div class="track"></div><div class="fill" id="eraFill" style="left:'+pct(from)+"%;right:"+(100-pct(to))+'%"></div>'
+    +'<input type="range" class="era" id="eraFrom" aria-label="出版年の下限" min="'+ERA_MIN+'" max="'+ERA_MAX+'" value="'+from+'">'
+    +'<input type="range" class="era" id="eraTo" aria-label="出版年の上限" min="'+ERA_MIN+'" max="'+ERA_MAX+'" value="'+to+'"></div>'
+    +'<div class="ticks" aria-hidden="true">'+ticks+"</div>"
+    +'<div class="yearrow"><label><span class="sr">出版年（から）</span><input id="yearFromText" inputmode="numeric" aria-label="出版年（から）" placeholder="'+ERA_MIN+'" value="'+(filters.yearFrom==null?"":filters.yearFrom)+'"> 年</label><span style="color:var(--dim)">〜</span>'
+    +'<label><span class="sr">出版年（まで）</span><input id="yearToText" inputmode="numeric" aria-label="出版年（まで）" placeholder="'+ERA_MAX+'" value="'+(filters.yearTo==null?"":filters.yearTo)+'"> 年</label>'+lab+"</div>";
+}
+function renderFilters(){
+  var facets=state.facets;
+  var collCounts={},ndcCounts={};
+  (facets&&facets.collections||[]).forEach(function(f){collCounts[f.key]=f.count});
+  (facets&&facets.ndc||[]).forEach(function(f){ndcCounts[f.key]=f.count});
+  var extra=(facets&&facets.collections||[]).map(function(f){return f.key}).filter(function(id){return !MAIN_COLLECTIONS.includes(id)&&COLLECTION_LABELS[id]}).slice(0,6);
+  var html='<section class="fsec" aria-label="資料の種類"><h3 class="mincho">資料の種類</h3><div class="chips">'
+    +MAIN_COLLECTIONS.concat(extra).map(function(id){return chipHtml(collLabel(id),collCounts[id],filters.collections.includes(id),'data-coll="'+id+'"')}).join("")
+    +'</div></section><section class="fsec" aria-label="分類"><h3 class="mincho">分類（NDC）</h3><div class="chips">'
+    +Object.keys(NDC_LABELS).map(function(d){return chipHtml(NDC_LABELS[d],ndcCounts[d],filters.ndc.includes(d),'data-ndc="'+d+'"')}).join("")
+    +'</div></section><section class="fsec" aria-label="年代"><h3 class="mincho">出版年代</h3>'+eraHtml()+"</section>";
+  if(facets&&facets.subjects.length){
+    html+='<section class="fsec" aria-label="件名"><h3 class="mincho">件名で絞る</h3><div class="chips">'
+      +facets.subjects.map(function(s){return chipHtml(s.key,s.count,filters.subjects.includes(s.key),'data-subject="'+esc(s.key)+'"')}).join("")+"</div></section>";
+  }
+  if(activeCount()>0)html+='<button type="button" class="widebtn" id="clearFilters">絞り込みをすべて外す</button>';
+  $("filterPanel").innerHTML=html;
+  bindEra();
+}
+function bindEra(){
+  var fromEl=$("eraFrom"),toEl=$("eraTo");if(!fromEl)return;
+  function paint(){
+    var f=Number(fromEl.value),t=Number(toEl.value);
+    var pct=function(y){return ((y-ERA_MIN)/(ERA_MAX-ERA_MIN)*100)};
+    $("eraFill").style.left=pct(f)+"%";$("eraFill").style.right=(100-pct(t))+"%";
+    $("yearFromText").value=f<=ERA_MIN?"":f;$("yearToText").value=t>=ERA_MAX?"":t;
+  }
+  function commit(){
+    var f=Number(fromEl.value),t=Number(toEl.value);
+    filters.yearFrom=f<=ERA_MIN?null:f;filters.yearTo=t>=ERA_MAX?null:t;
+    runSearch();
+  }
+  fromEl.addEventListener("input",function(){if(Number(fromEl.value)>Number(toEl.value))fromEl.value=toEl.value;paint();clearTimeout(eraTimer);eraTimer=setTimeout(commit,500)});
+  toEl.addEventListener("input",function(){if(Number(toEl.value)<Number(fromEl.value))toEl.value=fromEl.value;paint();clearTimeout(eraTimer);eraTimer=setTimeout(commit,500)});
+  fromEl.addEventListener("change",function(){clearTimeout(eraTimer);commit()});
+  toEl.addEventListener("change",function(){clearTimeout(eraTimer);commit()});
+  function textCommit(which){
+    var el=$(which==="from"?"yearFromText":"yearToText"),text=el.value.trim(),n=Number(text);
+    if(text===""||isNaN(n)){if(which==="from")filters.yearFrom=null;else filters.yearTo=null}
+    else{var c=Math.min(ERA_MAX,Math.max(0,Math.round(n)));
+      if(which==="from"){filters.yearFrom=c;if(filters.yearTo!=null&&c>filters.yearTo)filters.yearTo=c}
+      else{filters.yearTo=c;if(filters.yearFrom!=null&&c<filters.yearFrom)filters.yearFrom=c}}
+    runSearch();
+  }
+  ["From","To"].forEach(function(w){
+    var el=$("year"+w+"Text");
+    el.addEventListener("input",function(){el.value=el.value.replace(/[^0-9]/g,"")});
+    el.addEventListener("blur",function(){textCommit(w.toLowerCase())});
+    el.addEventListener("keydown",function(e){if(e.key==="Enter")textCommit(w.toLowerCase())});
+  });
+}
+function skelHtml(n){var s="";for(var i=0;i<n;i++)s+='<div class="skel"><div class="b" style="width:4rem;aspect-ratio:3/4"></div><div style="flex:1;padding:.25rem 0"><div class="b" style="height:1rem;width:7rem"></div><div class="b" style="height:1.25rem;width:75%;margin-top:.5rem"></div><div class="b" style="height:1rem;width:50%;margin-top:.5rem"></div></div></div>';return s}
+function renderResults(){
+  var el=$("results");
+  if(!isBrowsing(filters)){renderHome(el);return}
+  var status=state.pending&&state.items.length===0?"NDLを探しています…"
+    :state.placeholder?filtersLabel(filters)+" を探しています…"
+    :state.error&&state.items.length===0?"取得できませんでした":fmt(state.total)+"件";
+  var html='<div class="statusrow"><p class="status" role="status">'+esc(status)+'</p><span class="spacer"></span>'
+    +'<label class="sortlab">並び順 <select id="sortSel" aria-label="並び順">'
+    +[["SCORE","関連度順"],["TITLE","タイトル順"],["CREATOR","著者順"]].map(function(o){return '<option value="'+o[0]+'"'+(filters.sort===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")
+    +"</select></label></div>";
+  if(activeCount()>0){
+    html+='<div class="chips activechips">'
+      +filters.collections.map(function(id){return chipHtml(collLabel(id)+" ✕",null,true,'data-coll="'+id+'" aria-label="'+esc(collLabel(id))+'の絞り込みを外す"')}).join("")
+      +filters.ndc.map(function(d){return chipHtml(NDC_LABELS[d]+" ✕",null,true,'data-ndc="'+d+'"')}).join("")
+      +filters.subjects.map(function(s){return chipHtml(s+" ✕",null,true,'data-subject="'+esc(s)+'"')}).join("")
+      +((filters.yearFrom!=null||filters.yearTo!=null)?chipHtml((filters.yearFrom==null?"…":filters.yearFrom)+"〜"+(filters.yearTo==null?"…":filters.yearTo)+"年 ✕",null,true,'data-clear-years="1"'):"")
+      +"</div>";
+  }
+  var direct="https://dl.ndl.go.jp/search/searchResult?keyword="+encodeURIComponent(filters.keyword.trim());
+  if(state.error){
+    html+='<div class="panel"><p style="margin:0">'+esc(state.error)+'</p><div class="btnrow"><button type="button" class="primary" id="retryBtn">もう一度探す</button><a class="secondary" href="'+direct+'" target="_blank" rel="noreferrer">NDLのサイトで直接探す</a></div></div>';
+  }
+  if(state.pending&&state.items.length===0){
+    html+='<div class="cards" aria-label="読み込み中">'+skelHtml(4)+'<p style="text-align:center;font-size:14px;color:var(--dim);margin:.25rem 0 0">NDLの検索は少し時間がかかることがあります</p></div>';
+  }else if(state.items.length===0&&!state.error&&!state.pending){
+    html+='<div class="panel center"><p class="mincho" style="font-size:18px;font-weight:700;margin:0">自宅で読める資料は見つかりませんでした</p><p class="dim">館内限定の資料はここには出ません。検索語を短くしたり、年代やカテゴリの絞り込みを外してみてください。</p><div class="btnrow">'
+      +(activeCount()>0?'<button type="button" class="primary" id="clearFilters2">絞り込みを外して探す</button>':"")
+      +'<a class="secondary" href="'+direct+'" target="_blank" rel="noreferrer">NDLのサイトで直接探す</a></div></div>';
+  }else if(state.items.length>0){
+    html+='<div class="cards'+(state.placeholder?" dim":"")+'" aria-busy="'+state.placeholder+'">'
+      +state.items.map(function(i){return cardHtml(i)}).join("")+"</div>"
+      +'<div id="sentinel" aria-hidden="true" style="height:1px"></div>';
+    if(state.loadingMore)html+='<div class="cards" aria-label="次の資料を読み込み中">'+skelHtml(2)+"</div>";
+    if(state.items.length<state.total&&!state.placeholder){
+      html+='<button type="button" class="more" id="moreBtn"'+(state.loadingMore?" disabled":"")+">"
+        +(state.loadingMore?"読み込んでいます…":state.moreError?"もう一度読み込む":"もっと見る（"+fmt(state.items.length)+" / "+fmt(state.total)+"件）")+"</button>";
+    }
+    html+='<p class="source">出典: 国立国会図書館デジタルコレクション</p>';
+  }
+  el.innerHTML=html;
+  var sort=$("sortSel");if(sort)sort.addEventListener("change",function(){filters.sort=sort.value;runSearch()});
+  var retry=$("retryBtn");if(retry)retry.addEventListener("click",function(){state.error=null;runSearch(true)});
+  var cf=$("clearFilters2");if(cf)cf.addEventListener("click",clearAllFilters);
+  var more=$("moreBtn");if(more)more.addEventListener("click",function(){state.moreError=false;loadMore()});
+  observeSentinel();
+}
+var sentinelObserver=null;
+function observeSentinel(){
+  if(sentinelObserver)sentinelObserver.disconnect();
+  var el=$("sentinel");if(!el)return;
+  sentinelObserver=new IntersectionObserver(function(entries){
+    if(entries.some(function(e){return e.isIntersecting}))loadMore();
+  },{rootMargin:"2000px 0px"});
+  sentinelObserver.observe(el);
+}
+function renderHome(el){
+  var html='<p class="intro">国立国会図書館デジタルコレクションのうち、<span class="f">ログインなしで読める資料</span>と<span class="o">個人送信で自宅から読める資料</span>だけを探します。入力するそばから結果が変わり、資料をタップするとそのままNDLで読めます。</p>';
+  if(searches.length){
+    html+='<section class="hsec" aria-label="最近の検索"><h3 class="mincho">最近の検索</h3><div class="chips" style="margin-top:.65rem">'
+      +searches.slice(0,6).map(function(s,i){return '<button type="button" class="chip" data-restore="'+i+'">'+clockSvg(15)+esc(s.label)+"</button>"}).join("")+"</div></section>";
+  }
+  html+='<section class="hsec" aria-label="カテゴリから探す"><h3 class="mincho">資料の種類から探す</h3><div class="catgrid">'
+    +MAIN_COLLECTIONS.map(function(id){var l=collLabel(id);return '<button type="button" class="cat" data-pick-coll="'+id+'" aria-label="'+esc(l)+'を探す"><b class="mincho">'+esc(l.slice(0,2))+"</b>"+(l.length>2?"<span>"+esc(l)+"</span>":"")+"</button>"}).join("")
+    +'</div></section><section class="hsec" aria-label="分類から探す"><h3 class="mincho">分類から探す</h3><div class="chips" style="margin-top:.75rem">'
+    +Object.keys(NDC_LABELS).map(function(d){return '<button type="button" class="chip" data-pick-ndc="'+d+'" aria-label="'+esc(NDC_LABELS[d])+'の資料を探す"><span style="font-weight:700;color:var(--dim)">'+d+"</span>"+esc(NDC_LABELS[d])+"</button>"}).join("")
+    +'</div></section><section class="hsec" aria-label="年代から探す"><h3 class="mincho">年代から探す</h3><div class="chips" style="margin-top:.75rem">'
+    +ERA_PRESETS.slice(1).map(function(p,i){return '<button type="button" class="chip" data-pick-era="'+(i+1)+'" aria-label="'+esc(p.label)+'の資料を探す">'+esc(p.label)+' <span class="n">'+(p.from==null?"…":p.from)+"〜"+(p.to==null?"…":p.to)+"</span></button>"}).join("")
+    +"</div></section>";
+  if(saved.length){
+    html+='<section class="hsec" aria-label="保存した資料"><div class="sechead"><h3 class="mincho">保存した資料</h3><span class="spacer"></span><button type="button" class="linkbtn" data-gotab="saved">すべて見る</button></div><div class="cards">'
+      +saved.slice(0,3).map(function(s){return cardHtml(s.item)}).join("")+"</div></section>";
+  }
+  if(historyList.length){
+    html+='<section class="hsec" aria-label="最近見た資料"><div class="sechead"><h3 class="mincho">最近見た資料</h3><span class="spacer"></span><button type="button" class="linkbtn" data-gotab="history">すべて見る</button></div><div class="cards">'
+      +historyList.slice(0,3).map(function(h){return cardHtml(h.item)}).join("")+"</div></section>";
+  }
+  el.innerHTML=html;
+}
+function renderSaved(){
+  var list=saved.filter(function(s){return savedScope==="both"||s.item.permission===savedScope}).slice();
+  if(savedSortYear)list.sort(function(a,b){return (a.item.year==null?9999:a.item.year)-(b.item.year==null?9999:b.item.year)});
+  var html='<section aria-label="保存した資料"><div class="pagehead"><h2 class="mincho">保存した資料</h2><span class="count">'+saved.length+'件</span><span class="spacer"></span>'
+    +'<div class="seg" role="group" aria-label="保存の公開範囲">'
+    +[["both","すべて"],["internet","ログインなし"],["ooc","個人送信"]].map(function(o){return '<button type="button" aria-pressed="'+(savedScope===o[0])+'" data-saved-scope="'+o[0]+'">'+o[1]+"</button>"}).join("")
+    +'</div><button type="button" class="pillbtn" id="savedSort" aria-pressed="'+savedSortYear+'">'+(savedSortYear?"出版年の古い順":"保存した順")+"</button></div>"
+    +'<p class="note">保存と履歴は、このページを開いている間だけ残ります。閉じると消えます。</p>';
+  if(saved.length===0){
+    html+='<div class="panel center"><p class="mincho" style="font-size:18px;font-weight:700;margin:0">まだ何も保存されていません</p><p class="dim">検索結果のしおりボタンで、読みたい資料をここに集められます。</p><div class="btnrow"><button type="button" class="primary" data-gotab="search">資料を探す</button></div></div>';
+  }else{
+    html+='<div class="cards">'+list.map(function(s){return cardHtml(s.item,new Date(s.savedAt).toLocaleDateString("ja-JP")+"に保存")}).join("")+"</div>";
+  }
+  $("view-saved").innerHTML=html+"</section>";
+  var ss=$("savedSort");if(ss)ss.addEventListener("click",function(){savedSortYear=!savedSortYear;renderSaved()});
+}
+function renderHistory(){
+  var html='<section aria-label="履歴"><div class="pagehead"><h2 class="mincho">最近見た資料</h2><span class="spacer"></span>';
+  if(historyList.length){
+    html+=confirmClear
+      ?'<button type="button" class="danger" id="clearHistYes">本当に消す</button><button type="button" class="pillbtn" id="clearHistNo">やめる</button>'
+      :'<button type="button" class="pillbtn" id="clearHist" style="color:var(--dim)">履歴をすべて消す</button>';
+  }
+  html+='</div><p class="note">保存と履歴は、このページを開いている間だけ残ります。閉じると消えます。</p>';
+  if(historyList.length===0){
+    html+='<div class="panel center"><p class="mincho" style="font-size:18px;font-weight:700;margin:0">まだ履歴がありません</p><p class="dim">資料を開いて読むと、ここに残ります。</p></div>';
+  }else{
+    html+='<div class="cards">'+historyList.map(function(h){
+      var when=new Date(h.openedAt).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})+"に開いた"+(h.openCount>1?"（"+h.openCount+"回）":"");
+      return '<div style="position:relative">'+cardHtml(h.item,when)
+        +'<button type="button" class="delbtn" data-del-history="'+esc(h.item.pid)+'" aria-label="『'+esc(h.item.title)+'』を履歴から消す"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6"/></svg>消す</button></div>';
+    }).join("")+"</div>";
+  }
+  if(searches.length){
+    html+='<div class="hsec"><div class="sechead"><h3 class="mincho">最近の検索</h3><span class="spacer"></span><button type="button" class="linkbtn" id="clearSearches" style="color:var(--dim)">すべて消す</button></div><ul class="slist">'
+      +searches.map(function(s,i){return '<li><button type="button" class="goitem" data-restore="'+i+'"><span style="color:var(--dim);flex:none;display:flex">'+clockSvg(17)+'</span><span>'+esc(s.label)+'</span></button><button type="button" class="x" data-del-search="'+i+'" aria-label="検索履歴「'+esc(s.label)+'」を消す"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></li>'}).join("")
+      +"</ul></div>";
+  }
+  $("view-history").innerHTML=html+"</section>";
+  var ch=$("clearHist");if(ch)ch.addEventListener("click",function(){confirmClear=true;renderHistory()});
+  var cy=$("clearHistYes");if(cy)cy.addEventListener("click",function(){historyList=[];confirmClear=false;renderHistory();renderTabs()});
+  var cn=$("clearHistNo");if(cn)cn.addEventListener("click",function(){confirmClear=false;renderHistory()});
+  var cs=$("clearSearches");if(cs)cs.addEventListener("click",function(){searches=[];renderHistory()});
+}
+function renderTabs(){
+  var compass='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>';
+  $("tabBar").innerHTML=[["search","探す",compass],["saved","保存",bookmarkSvg(false,22)],["history","履歴",clockSvg(22)]].map(function(o){
+    return '<button type="button" aria-pressed="'+(tab===o[0])+'" data-tab="'+o[0]+'">'+o[2]+o[1]
+      +(o[0]==="saved"&&saved.length?'<span class="sr">'+saved.length+"件保存中</span>":"")+"</button>";
+  }).join("");
+}
+function renderAll(){renderSegs();renderFilters();renderResults();renderTabs()}
+function setTab(t){
+  tab=t;
+  $("view-search").classList.toggle("hidden",t!=="search");
+  $("view-saved").classList.toggle("hidden",t!=="saved");
+  $("view-history").classList.toggle("hidden",t!=="history");
+  if(t==="saved")renderSaved();
+  if(t==="history")renderHistory();
+  if(t==="search")renderResults();
+  renderTabs();window.scrollTo(0,0);
+}
+
+/* ---- search flow: latest keyword wins, stale work is aborted ---- */
+function runSearch(force){
+  renderSegs();renderFilters();
+  if(!isBrowsing(filters)){
+    generation++;abortStale(null);
+    state={items:[],total:0,facets:state.facets,page:-1,pending:false,placeholder:false,error:null,loadingMore:false,moreError:false,queryKey:""};
+    renderResults();return;
+  }
+  var args=queryArgs(filters,0),key=JSON.stringify(args);
+  if(!force&&key===state.queryKey&&!state.error&&!state.pending){renderResults();return}
+  var gen=++generation;
+  abortStale(key);
+  state.queryKey=key;state.error=null;state.moreError=false;state.loadingMore=false;
+  state.placeholder=state.items.length>0;state.pending=true;
+  renderResults();
+  fetchPage(args).then(function(payload){
+    if(gen!==generation)return;
+    state.items=payload.items;state.total=payload.total;state.facets=payload.facets;state.page=0;
+    state.pending=false;state.placeholder=false;
+    renderSegs();renderFilters();renderResults();
+    schedulePrefetch(gen);
+  }).catch(function(err){
+    if(gen!==generation||(err&&err.name==="AbortError"))return;
+    state.pending=false;state.placeholder=false;state.items=[];state.total=0;
+    state.error="NDLへの接続がうまくいきませんでした。少し待ってもう一度試すか、NDLのサイトで直接探してください。";
+    renderResults();
+  });
+}
+function schedulePrefetch(gen){
+  if(state.items.length>=state.total)return;
+  if(prefetchTimer)clearTimeout(prefetchTimer);
+  prefetchTimer=setTimeout(function(){
+    if(gen!==generation)return;
+    fetchPage(queryArgs(filters,state.page+1)).catch(function(){});
+  },1500);
+}
+function loadMore(){
+  if(state.pending||state.placeholder||state.loadingMore||state.moreError)return;
+  if(state.page<0||state.items.length>=state.total)return;
+  var gen=generation,next=state.page+1;
+  state.loadingMore=true;renderResults();
+  fetchPage(queryArgs(filters,next)).then(function(payload){
+    if(gen!==generation)return;
+    var seen=new Set(state.items.map(function(i){return i.pid}));
+    payload.items.forEach(function(i){if(!seen.has(i.pid)){state.items.push(i);seen.add(i.pid)}});
+    state.total=payload.total;state.page=next;state.loadingMore=false;
+    renderResults();schedulePrefetch(gen);
+  }).catch(function(err){
+    if(gen!==generation||(err&&err.name==="AbortError"))return;
+    state.loadingMore=false;state.moreError=true;renderResults();
+  });
+}
+function clearAllFilters(){
+  filters.collections=[];filters.ndc=[];filters.subjects=[];filters.yearFrom=null;filters.yearTo=null;
+  runSearch();
+}
+function recordSearch(f){
+  if(!isBrowsing(f))return;
+  var label=filtersLabel(f),json=JSON.stringify(f);
+  searches=searches.filter(function(s){return s.json!==json});
+  searches.unshift({label:label,json:json});
+  searches=searches.slice(0,50);
+}
+function applyFilters(f,record){
+  filters=Object.assign({},DEFAULTS,f);
+  $("kw").value=filters.keyword;$("clearKw").classList.toggle("hidden",!filters.keyword);
+  if(record)recordSearch(filters);
+  setTab("search");runSearch();
+}
+function openItem(item){
+  var found=historyList.find(function(h){return h.item.pid===item.pid});
+  if(found){found.openedAt=Date.now();found.openCount++;historyList=[found].concat(historyList.filter(function(h){return h!==found}))}
+  else historyList.unshift({item:item,openedAt:Date.now(),openCount:1});
+  historyList=historyList.slice(0,100);
+  if(tab==="search"&&isBrowsing(filters))recordSearch(filters);
+}
+function toggleSave(item){
+  if(isSaved(item.pid))saved=saved.filter(function(s){return s.item.pid!==item.pid});
+  else saved.unshift({item:item,savedAt:Date.now()});
+  renderTabs();
+  if(tab==="search")renderResults();
+  if(tab==="saved")renderSaved();
+  if(tab==="history")renderHistory();
+}
+
+/* ---- events ---- */
+var kwInput=$("kw");
+kwInput.addEventListener("compositionstart",function(){composing=true});
+kwInput.addEventListener("compositionend",function(){
+  composing=false;filters.keyword=kwInput.value;
+  $("clearKw").classList.toggle("hidden",!kwInput.value);
+  scheduleKeyword();
+});
+kwInput.addEventListener("input",function(){
+  $("clearKw").classList.toggle("hidden",!kwInput.value);
+  if(composing)return; /* IME intermediate text must not trigger searches */
+  filters.keyword=kwInput.value;scheduleKeyword();
+});
+function scheduleKeyword(){
+  clearTimeout(debounceTimer);
+  debounceTimer=setTimeout(function(){runSearch()},400);
+}
+$("searchForm").addEventListener("submit",function(e){
+  e.preventDefault();clearTimeout(debounceTimer);
+  filters.keyword=kwInput.value.trim();kwInput.value=filters.keyword;
+  recordSearch(filters);runSearch();kwInput.blur();
+});
+$("clearKw").addEventListener("click",function(){
+  kwInput.value="";filters.keyword="";$("clearKw").classList.add("hidden");runSearch();kwInput.focus();
+});
+$("filterToggle").addEventListener("click",function(){
+  var p=$("filterPanel"),open=p.classList.toggle("open");
+  $("filterToggle").setAttribute("aria-expanded",open);
+});
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-scope],[data-field],[data-coll],[data-ndc],[data-subject],[data-era-preset],[data-clear-years],[data-pick-coll],[data-pick-ndc],[data-pick-era],[data-restore],[data-gotab],[data-tab],[data-save],[data-open],[data-saved-scope],[data-del-history],[data-del-search],#clearFilters");
+  if(!t)return;
+  var d=t.dataset;
+  if(d.scope){filters.scope=d.scope;runSearch()}
+  else if(d.field){filters.field=d.field;runSearch()}
+  else if(d.coll){filters.collections=toggle(filters.collections,d.coll);runSearch()}
+  else if(d.ndc){filters.ndc=toggle(filters.ndc,d.ndc);runSearch()}
+  else if(d.subject){filters.subjects=toggle(filters.subjects,d.subject);runSearch()}
+  else if(d.eraPreset!=null){var p=ERA_PRESETS[Number(d.eraPreset)];filters.yearFrom=p.from;filters.yearTo=p.to;runSearch()}
+  else if(d.clearYears){filters.yearFrom=null;filters.yearTo=null;runSearch()}
+  else if(d.pickColl)applyFilters(Object.assign({},DEFAULTS,{scope:filters.scope,collections:[d.pickColl]}),true);
+  else if(d.pickNdc)applyFilters(Object.assign({},DEFAULTS,{scope:filters.scope,ndc:[d.pickNdc]}),true);
+  else if(d.pickEra!=null){var p2=ERA_PRESETS[Number(d.pickEra)];applyFilters(Object.assign({},DEFAULTS,{scope:filters.scope,yearFrom:p2.from,yearTo:p2.to}),true)}
+  else if(d.restore!=null){var s=searches[Number(d.restore)];if(s){try{applyFilters(JSON.parse(s.json))}catch(err){}}}
+  else if(d.gotab)setTab(d.gotab);
+  else if(d.tab)setTab(d.tab);
+  else if(d.save){var item=itemByPid.get(d.save);if(item)toggleSave(item)}
+  else if(d.open){var it=itemByPid.get(d.open);if(it)openItem(it)}
+  else if(d.savedScope){savedScope=d.savedScope;renderSaved()}
+  else if(d.delHistory){historyList=historyList.filter(function(h){return h.item.pid!==d.delHistory});renderHistory()}
+  else if(d.delSearch!=null){searches.splice(Number(d.delSearch),1);renderHistory()}
+  else if(t.id==="clearFilters")clearAllFilters();
+});
+renderAll();
+</script>
+</body>
+</html>
